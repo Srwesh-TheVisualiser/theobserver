@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Srwesh — Visual artist</title>
+<meta name="description" content="Photography, videography, graphic design and AI content studio.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --obsidian:#0a0a0c;
+    --obsidian-2:#111114;
+    --obsidian-3:#17171b;
+    --glass: rgba(255,255,255,0.045);
+    --glass-hi: rgba(255,255,255,0.08);
+    --glass-border: rgba(255,255,255,0.09);
+    --text-hi:#f5f4f7;
+    --text-lo:#9a97a6;
+    --text-faint:#5f5c6b;
+    --violet:#8b6bff;
+    --violet-soft:#a794ff;
+    --cyan:#35e6d6;
+    --ember:#ff7a59;
+    --grad-vc: linear-gradient(120deg, var(--violet), var(--cyan));
+    --grad-ec: linear-gradient(120deg, var(--ember), var(--violet));
+    --radius: 18px;
+    --ease: cubic-bezier(.22,1,.36,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+
+  body{
+    background:var(--obsidian);
+    color:var(--text-hi);
+    font-family:'Plus Jakarta Sans', sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--violet); color:#fff; }
+
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit; cursor:pointer;}
+  img,video{display:block; max-width:100%;}
+
+  :focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; border-radius:4px; }
+
+  .font-display{ font-family:'Clash Display', 'Syne', sans-serif; }
+  .font-mono{ font-family:'Space Mono', monospace; }
+
+  .wrap{ width:min(1240px, 92vw); margin-inline:auto; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:.72rem;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--cyan);
+    display:flex; align-items:center; gap:.6em;
+  }
+  .eyebrow::before{
+    content:''; width:22px; height:1px; background:var(--cyan); display:inline-block;
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:center;
+    padding-top:18px;
+    pointer-events:none;
+  }
+  .nav-inner{
+    pointer-events:auto;
+    width:min(1240px, 92vw);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 20px;
+    background:rgba(10,10,12,0.55);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    border:1px solid var(--glass-border);
+    border-radius:100px;
+    transition:background .3s var(--ease), border-color .3s var(--ease);
+  }
+  .logo{ font-family:'Clash Display', sans-serif; font-size:1.15rem; font-weight:600; letter-spacing:.01em; display:flex; align-items:center; gap:8px;}
+  .logo .dot{ width:8px; height:8px; border-radius:50%; background:var(--grad-vc); box-shadow:0 0 12px var(--violet);}
+  .nav-links{ display:flex; gap:2rem; font-size:.88rem; color:var(--text-lo);}
+  .nav-links a{ transition:color .25s var(--ease); position:relative; }
+  .nav-links a:hover{ color:var(--text-hi); }
+  .nav-cta{
+    font-size:.8rem; font-family:'Space Mono',monospace;
+    padding:.55em 1.2em; border-radius:100px;
+    background:var(--text-hi); color:#0a0a0c; font-weight:700;
+    transition:transform .25s var(--ease), box-shadow .25s var(--ease);
+  }
+  .nav-cta:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(139,107,255,.35); }
+  .nav-toggle{ display:none; }
+
+  @media (max-width: 780px){
+    .nav-links{ display:none; }
+    .nav-toggle{ display:block; background:none; border:none; color:var(--text-hi); }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:120px 5vw 60px;
+    overflow:hidden;
+  }
+  #hero-canvas{
+    position:absolute; inset:0; z-index:0;
+    width:100%; height:100%;
+  }
+  .hero::after{
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse at 50% 30%, transparent 0%, var(--obsidian) 78%);
+    pointer-events:none; z-index:1;
+  }
+  .hero-content{ position:relative; z-index:2; max-width:900px; }
+  .hero-kicker{
+    font-family:'Space Mono',monospace; font-size:.75rem; letter-spacing:.25em;
+    text-transform:uppercase; color:var(--text-lo); margin-bottom:1.4rem;
+  }
+  .hero h1{
+    font-family:'Clash Display', sans-serif;
+    font-weight:600;
+    font-size:clamp(2.6rem, 7vw, 5.6rem);
+    line-height:1.02;
+    letter-spacing:-.02em;
+  }
+  .hero h1 .line2{
+    background:var(--grad-vc);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{
+    margin:1.7rem auto 0;
+    max-width:520px;
+    color:var(--text-lo);
+    font-size:clamp(1rem, 1.4vw, 1.15rem);
+    line-height:1.6;
+  }
+  .hero-ctas{ display:flex; gap:1rem; justify-content:center; margin-top:2.6rem; flex-wrap:wrap; }
+  .btn{
+    font-size:.92rem; padding:.9em 1.8em; border-radius:100px;
+    border:1px solid var(--glass-border);
+    transition:transform .3s var(--ease), background .3s var(--ease), border-color .3s var(--ease);
+    display:inline-flex; align-items:center; gap:.5em;
+  }
+  .btn-primary{ background:var(--text-hi); color:#0a0a0c; font-weight:600; border-color:transparent; }
+  .btn-primary:hover{ transform:translateY(-3px); box-shadow:0 10px 30px rgba(139,107,255,.3); }
+  .btn-ghost{ background:var(--glass); color:var(--text-hi); backdrop-filter:blur(10px); }
+  .btn-ghost:hover{ background:var(--glass-hi); transform:translateY(-3px); }
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    z-index:2; display:flex; flex-direction:column; align-items:center; gap:8px;
+    color:var(--text-faint); font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.2em;
+  }
+  .scroll-cue .line{ width:1px; height:34px; background:linear-gradient(var(--text-faint), transparent); animation:scrollpulse 2s infinite; }
+  @keyframes scrollpulse{ 0%{opacity:.2;} 50%{opacity:1;} 100%{opacity:.2;} }
+
+  /* ---------- SECTION HEADERS ---------- */
+  section{ padding:120px 0; position:relative; }
+  .sec-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:2rem; margin-bottom:3.2rem; flex-wrap:wrap; }
+  .sec-head h2{
+    font-family:'Clash Display', sans-serif; font-weight:600;
+    font-size:clamp(2rem, 4vw, 3.2rem); letter-spacing:-.01em; margin-top:.5rem;
+  }
+  .sec-head p{ color:var(--text-lo); max-width:380px; font-size:.95rem; line-height:1.6; }
+
+  /* ---------- FILTER TABS ---------- */
+  .filters{
+    display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:2.6rem;
+    border-bottom:1px solid var(--glass-border); padding-bottom:1.4rem;
+  }
+  .filter-tab{
+    font-family:'Space Mono',monospace; font-size:.78rem;
+    padding:.55em 1.1em; border-radius:8px; color:var(--text-lo);
+    border:1px solid transparent;
+    transition:all .25s var(--ease); position:relative;
+    display:flex; align-items:center; gap:.5em;
+  }
+  .filter-tab .count{ opacity:.5; font-size:.85em; }
+  .filter-tab:hover{ color:var(--text-hi); background:var(--glass); }
+  .filter-tab.active{ color:var(--obsidian); background:var(--text-hi); font-weight:700; }
+  .filter-tab.active .count{ opacity:.55; }
+
+  /* ---------- GRID / CARDS ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(270px, 1fr));
+    gap:1.4rem;
+  }
+  .card{
+    position:relative;
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:var(--obsidian-2);
+    border:1px solid var(--glass-border);
+    aspect-ratio:3/4;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:border-color .3s var(--ease), box-shadow .4s var(--ease);
+  }
+  .card.hide{ display:none; }
+  .card:hover{ border-color:rgba(255,255,255,.22); box-shadow:0 20px 50px rgba(0,0,0,.5); }
+  .card .media{ position:absolute; inset:0; width:100%; height:100%; }
+  .card img, .card video{ width:100%; height:100%; object-fit:cover; transform:scale(1.02); transition:transform .6s var(--ease), filter .5s; }
+  .card:hover img, .card:hover video{ transform:scale(1.09); }
+  .card .scrim{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.15) 45%, transparent 65%);
+    z-index:1;
+  }
+  .card .badge{
+    position:absolute; top:14px; left:14px; z-index:2;
+    font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.08em;
+    padding:.4em .7em; border-radius:6px;
+    background:rgba(10,10,12,.55); backdrop-filter:blur(8px);
+    border:1px solid var(--glass-border);
+    color:var(--text-hi);
+  }
+  .card .badge b{ color:var(--cyan); }
+  .card[data-category="videography"] .badge b, .card[data-category="ai"] .badge b{ color:var(--ember); }
+  .card .play{
+    position:absolute; top:14px; right:14px; z-index:2;
+    width:32px; height:32px; border-radius:50%;
+    background:rgba(10,10,12,.55); backdrop-filter:blur(8px);
+    border:1px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card .play svg{ width:11px; height:11px; fill:var(--text-hi); margin-left:1px; }
+  .card .info{ position:absolute; left:16px; right:16px; bottom:14px; z-index:2; }
+  .card .info h3{ font-family:'Clash Display',sans-serif; font-size:1.05rem; font-weight:500; }
+  .card .info p{ color:var(--text-lo); font-size:.8rem; margin-top:.25rem; }
+
+  /* ---------- MODALS ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; z-index:1000;
+    background:rgba(5,5,7,.88); backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .35s var(--ease);
+    padding:4vh 4vw;
+  }
+  .modal-overlay.open{ opacity:1; pointer-events:auto; }
+  .modal-box{
+    max-width:min(1000px, 92vw); max-height:88vh; width:100%;
+    position:relative;
+    transform:scale(.95); transition:transform .35s var(--ease);
+  }
+  .modal-overlay.open .modal-box{ transform:scale(1); }
+  .modal-box img, .modal-box video{ width:100%; max-height:74vh; object-fit:contain; border-radius:12px; background:#000; }
+  .modal-meta{ margin-top:1rem; display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap; align-items:flex-start;}
+  .modal-meta h3{ font-family:'Clash Display',sans-serif; font-size:1.3rem; font-weight:500; }
+  .modal-meta p{ color:var(--text-lo); font-size:.85rem; margin-top:.3rem; max-width:520px; }
+  .modal-close{
+    position:absolute; top:-46px; right:0;
+    width:36px; height:36px; border-radius:50%;
+    background:var(--glass); border:1px solid var(--glass-border); color:var(--text-hi);
+    display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+  }
+  .modal-close:hover{ background:var(--glass-hi); }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:4rem; align-items:start; }
+  @media (max-width:900px){ .about-grid{ grid-template-columns:1fr; gap:2.5rem; } }
+  .about-bio p{ color:var(--text-lo); font-size:1.02rem; line-height:1.85; margin-bottom:1.2rem; }
+  .about-bio p:first-of-type{ color:var(--text-hi); font-size:1.18rem; }
+  .skills{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:2rem; }
+  .skill{
+    font-family:'Space Mono',monospace; font-size:.76rem;
+    padding:.5em 1em; border-radius:100px;
+    border:1px solid var(--glass-border); background:var(--glass); color:var(--text-lo);
+  }
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .stat-box{
+    padding:1.6rem; border-radius:14px;
+    background:var(--obsidian-2); border:1px solid var(--glass-border);
+  }
+  .stat-box .n{ font-family:'Clash Display',sans-serif; font-size:2.2rem; font-weight:600;
+    background:var(--grad-vc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat-box .l{ font-family:'Space Mono',monospace; font-size:.7rem; letter-spacing:.1em; color:var(--text-lo); margin-top:.4rem; text-transform:uppercase; }
+
+  /* ---------- CONTACT ---------- */
+  .contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:4rem; }
+  @media (max-width:900px){ .contact-grid{ grid-template-columns:1fr; gap:2.5rem; } }
+  .field{ margin-bottom:1.3rem; }
+  .field label{ display:block; font-family:'Space Mono',monospace; font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--text-lo); margin-bottom:.6rem; }
+  .field input, .field select, .field textarea{
+    width:100%; padding:.9em 1em; border-radius:10px;
+    background:var(--obsidian-2); border:1px solid var(--glass-border); color:var(--text-hi);
+    font-family:inherit; font-size:.95rem;
+    transition:border-color .25s var(--ease), background .25s var(--ease);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--violet); background:var(--obsidian-3); outline:none; }
+  .field textarea{ resize:vertical; min-height:110px; }
+  .field select{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%239a97a6' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 1em center; }
+  .submit-row{ display:flex; align-items:center; gap:1.2rem; margin-top:1.6rem; }
+  .form-note{ font-size:.8rem; color:var(--text-faint); }
+
+  .contact-side .eyebrow{ margin-bottom:1.2rem; }
+  .contact-side h2{ font-family:'Clash Display',sans-serif; font-size:clamp(1.8rem,3vw,2.6rem); font-weight:600; margin-bottom:1.2rem; }
+  .contact-side p{ color:var(--text-lo); line-height:1.7; margin-bottom:2rem; max-width:420px; }
+  .social-list{ display:flex; flex-direction:column; gap:.2rem; }
+  .social-list a{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1em .3em; border-bottom:1px solid var(--glass-border);
+    font-family:'Space Mono',monospace; font-size:.9rem;
+    transition:color .25s var(--ease), padding-left .25s var(--ease);
+  }
+  .social-list a:hover{ color:var(--cyan); padding-left:.6em; }
+  .social-list a span{ color:var(--text-faint); font-size:.8rem; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding:60px 0 40px; border-top:1px solid var(--glass-border); }
+  .footer-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+  .footer-inner p{ color:var(--text-faint); font-size:.8rem; font-family:'Space Mono',monospace; }
+
+  /* ---------- TOAST ---------- */
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translate(-50%, 20px);
+    background:var(--text-hi); color:var(--obsidian); font-weight:600; font-size:.88rem;
+    padding:.9em 1.6em; border-radius:100px; z-index:2000;
+    opacity:0; pointer-events:none; transition:all .4s var(--ease);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo"><span class="dot"></span>Srwesh</a>
+    <nav class="nav-links">
+      <a href="#work">Portfolio</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <a href="#contact" class="nav-cta">Start a project</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-kicker">Photography — Videography — Design — AI</div>
+      <h1>Creativity that hold<br><span class="line2">their own gravity.</span></h1>
+      <p>A visual artist working across still photography, Cinematography, graphic design and AI-assisted content.</p>
+      <div class="hero-ctas">
+        <a href="#work" class="btn btn-primary">View Portfolio</a>
+        <a href="#contact" class="btn btn-ghost">Contact Me</a>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>SCROLL</span><span class="line"></span></div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <span class="eyebrow">Selected Work</span>
+          <h2>few pieces, four&nbsp;mediums.</h2>
+        </div>
+        <p><code></code></p>
+      </div>
+
+      <div class="filters" id="filters">
+        <button class="filter-tab active" data-filter="all">All <span class="count">34</span></button>
+        <button class="filter-tab" data-filter="photography">Photography <span class="count">10</span></button>
+        <button class="filter-tab" data-filter="videography">Videography <span class="count">10</span></button>
+        <button class="filter-tab" data-filter="design">Graphic Design <span class="count">10</span></button>
+        <button class="filter-tab" data-filter="ai">AI Content <span class="count">4</span></button>
+      </div>
+
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <span class="eyebrow">About</span>
+      <div class="about-grid" style="margin-top:1.4rem;">
+        <div class="about-bio">
+          <h2 class="font-display" style="font-size:clamp(1.9rem,3.2vw,2.6rem); font-weight:600; margin-bottom:1.4rem;">Hi, I'm Srwesh — I build the visual language brands live inside.</h2>
+          <p>I'm a Creative Leader working across photography, video, graphic design and AI-assisted production. Over the last several years I've helped brands, founders and independent artists turn a rough idea into something people actually stop for.</p>
+          <p>My process starts with restraint: one strong idea, executed with discipline. Whether that's a single photograph, an edit, a poster, or a generative concept piece, the goal stays the same — make it unmistakably yours.</p>
+          <p>Available worldwide for remote and on-location work.</p>
+          <div class="skills">
+            <span class="skill">Art Direction</span>
+            <span class="skill">Photography</span>
+            <span class="skill">Motion Editing</span>
+            <span class="skill">Brand Identity</span>
+            <span class="skill">Generative AI</span>
+            <span class="skill">Color Grading</span>
+            <span class="skill">Typography</span>
+            <span class="skill">Cinematography</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat-box"><div class="n">141+</div><div class="l">Projects Shipped</div></div>
+          <div class="stat-box"><div class="n">34</div><div class="l">Featured Pieces</div></div>
+          <div class="stat-box"><div class="n">12</div><div class="l">Years Active</div></div>
+          <div class="stat-box"><div class="n">1</div><div class="l">Countries Worked In</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-grid">
+        <div class="contact-side">
+          <span class="eyebrow">Get in touch</span>
+          <h2>Have a project in mind?</h2>
+          <p>Tell me a little about what you're making — timeline, format, references — and I'll reply within two business days with next steps.</p>
+          <div class="social-list">
+            <a href="#"><span>Instagram</span><span>@srwesh</span></a>
+            <a href="#"><span>Behance</span><span>srwesh</span></a>
+            <a href="#"><span>Vimeo</span><span>srwesh</span></a>
+            <a href="#"><span>Email</span><span>srwesh.08.89@gmail.com</span></a>
+          </div>
+        </div>
+        <form id="contact-form">
+          <div class="field">
+            <label for="f-name">Name</label>
+            <input id="f-name" type="text" placeholder="Your full name" required>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" type="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="f-service">Service Type</label>
+            <select id="f-service" required>
+              <option value="" disabled selected>Select a service</option>
+              <option>Photography</option>
+              <option>Videography</option>
+              <option>Graphic Design</option>
+              <option>AI Content Creation</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-message">Message</label>
+            <textarea id="f-message" placeholder="Tell me about your project..." required></textarea>
+          </div>
+          <div class="submit-row">
+            <button type="submit" class="btn btn-primary">Send Message</button>
+            <span class="form-note">No spam, just a reply.</span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <p>© 2026 SRWESH. All rights reserved.</p>
+      <p></p>
+    </div>
+  </footer>
+</main>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="modal-overlay" id="image-modal">
+  <div class="modal-box">
+    <button class="modal-close" id="image-modal-close">✕</button>
+    <img id="image-modal-img" src="" alt="">
+    <div class="modal-meta">
+      <div>
+        <h3 id="image-modal-title"></h3>
+        <p id="image-modal-desc"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="video-modal">
+  <div class="modal-box">
+    <button class="modal-close" id="video-modal-close">✕</button>
+    <video id="video-modal-el" controls playsinline></video>
+    <div class="modal-meta">
+      <div>
+        <h3 id="video-modal-title"></h3>
+        <p id="video-modal-desc"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   1. PORTFOLIO DATA
+   Swap `src` (and `poster` for videos) with local paths, e.g.
+   './assets/photography/photo1.jpg' or './assets/videography/video1.mp4'
+   ========================================================= */
+const portfolioData = [
+  // ---- PHOTOGRAPHY (10 image cards) ----
+  { id:1,  category:'photography', mediaType:'image', title:'Frag Day',        description:'',           src:'./assets/photography/photo1.JPG' },
+  { id:2,  category:'photography', mediaType:'image', title:'Shades Traffic',       description:'',            src:'./assets/photography/photo2.JPG' },
+  { id:3,  category:'photography', mediaType:'image', title:'Dawn Light at Shades',       description:'',                     src:'./assets/photography/photo3.JPG' },
+  { id:4,  category:'photography', mediaType:'image', title:'Comfort Redefined',       description:'',       src:'./assets/photography/photo4.JPG' },
+  { id:5,  category:'photography', mediaType:'image', title:'Nature Packed',   description:'',          src:'./assets/photography/photo5.JPG' },
+  { id:6,  category:'photography', mediaType:'image', title:'That ONE Eye',             description:'',                      src:'./assets/photography/photo6.JPG' },
+  { id:7,  category:'photography', mediaType:'image', title:'Boldness',     description:'',             src:'./assets/photography/photo7.JPG' },
+  { id:8,  category:'photography', mediaType:'image', title:'Attitude',        description:'',                  src:'./assets/photography/photo8.JPG' },
+  { id:9,  category:'photography', mediaType:'image', title:'Crisp',          description:'',                      src:'./assets/photography/photo9.JPG' },
+  { id:10, category:'photography', mediaType:'image', title:'The Fish Eye',description:'',                       src:'./assets/photography/photo10.JPG' },
+
+  // ---- VIDEOGRAPHY (10 video cards) ----
+  { id:11, category:'videography', mediaType:'video', title:'Explainer',     description:'', src:'./assets/videography/Video1.mp4' },
+  { id:12, category:'videography', mediaType:'video', title:'AD not Shot',        description:'',                   src:'./assets/videography/Video2.mp4' },
+  { id:13, category:'videography', mediaType:'video', title:'Detailed in Few Sec',  description:'',   src:'./assets/videography/Video3.mp4' },
+  { id:14, category:'videography', mediaType:'video', title:'Not Scripted',         description:'',   src:'./assets/videography/Video4.mp4' },
+  { id:15, category:'videography', mediaType:'video', title:'Physics',  description:'',        src:'./assets/videography/Video5.mp4' },
+  { id:16, category:'videography', mediaType:'video', title:'Magic of Shots', description:'',              src:'./assets/videography/Video6.mp4' },
+  { id:17, category:'videography', mediaType:'video', title:'Mixed AD', description:'',               src:'./assets/videography/Video7.mp4' },
+  { id:18, category:'videography', mediaType:'video', title:'Script non-published',description:'',   src:'./assets/videography/Video8.mp4' },
+  { id:19, category:'videography', mediaType:'video', title:'Beauty Shot',     description:'',     src:'./assets/videography/Video9.mp4' },
+  { id:20, category:'videography', mediaType:'video', title:'Trailer',  description:'',               src:'./assets/videography/Video10.mp4' },
+
+  // ---- GRAPHIC DESIGN (10 image cards) ----
+  { id:21, category:'design', mediaType:'image', title:'Identity',  description:'',        src:'./assets/designs/design1.jpg' },
+  { id:22, category:'design', mediaType:'image', title:'Frequency', description:'',           src:'./assets/designs/design2.jpg' },
+  { id:23, category:'design', mediaType:'image', title:'Editorial',         description:'',              src:'./assets/designs/design3.jpg' },
+  { id:24, category:'design', mediaType:'image', title:'Meridian',         description:'',      src:'./assets/designs/design4.jpg' },
+  { id:25, category:'design', mediaType:'image', title:'Specimen',            description:'',           src:'./assets/designs/design5.jpg' },
+  { id:26, category:'design', mediaType:'image', title:'Archie', description:'',    src:'./assets/designs/design6.jpg' },
+  { id:27, category:'design', mediaType:'image', title:'Static Bloom',  description:'',  src:'./assets/designs/design7.jpg' },
+  { id:28, category:'design', mediaType:'image', title:'Signage',           description:'',src:'./assets/designs/design8.jpg' },
+  { id:29, category:'design', mediaType:'image', title:'Report',            description:'', src:'./assets/designs/design9.jpg' },
+  { id:30, category:'design', mediaType:'image', title:'Defined',    description:'',      src:'./assets/designs/design10.jpg' },
+
+  // ---- AI CONTENT CREATION (4 video cards) ----
+  { id:31, category:'ai', mediaType:'video', title:'Energy Bloom',   description:'',   src:'./assets/ai/aiVideo1.mp4' },
+  { id:32, category:'ai', mediaType:'video', title:'The Story',  description:'', src:'./assets/ai/aiVideo2.mp4' },
+  { id:33, category:'ai', mediaType:'video', title:'Tribute',description:'', src:'./assets/ai/aiVideo3.mp4' },
+  { id:34, category:'ai', mediaType:'video', title:'Cooling Effect',     description:'',              src:'./assets/ai/aiVideo4.mp4' },
+];
+
+/* =========================================================
+   2. RENDER PORTFOLIO GRID
+   ========================================================= */
+const catAbbr = { photography:'PH', videography:'VG', design:'GD', ai:'AI' };
+const grid = document.getElementById('grid');
+
+// pre-compute position-within-category for meaningful badge numbering
+const catCounters = {};
+portfolioData.forEach(item => {
+  catCounters[item.category] = (catCounters[item.category] || 0) + 1;
+  item._index = catCounters[item.category];
+  item._total = null; // filled after full pass below
+});
+const catTotals = {};
+portfolioData.forEach(item => { catTotals[item.category] = (catTotals[item.category] || 0) + 1; });
+portfolioData.forEach(item => { item._total = catTotals[item.category]; });
+
+function cardTemplate(item){
+  const badge = `${catAbbr[item.category]} · ${String(item._index).padStart(2,'0')}/${item._total}`;
+  const mediaEl = item.mediaType === 'video'
+    ? `<video class="card-media-el" src="${item.src}" poster="${item.poster || ''}" muted loop playsinline preload="metadata"></video>`
+    : `<img class="card-media-el" src="${item.src}" alt="${item.title}" loading="lazy">`;
+  const playIcon = item.mediaType === 'video'
+    ? `<div class="play"><svg viewBox="0 0 12 12"><path d="M1 0.5 L11 6 L1 11.5 Z"/></svg></div>`
+    : '';
+  return `
+  <article class="card" data-category="${item.category}" data-id="${item.id}">
+    <div class="media">${mediaEl}<div class="scrim"></div></div>
+    <div class="badge"><b>${catAbbr[item.category]}</b> · ${String(item._index).padStart(2,'0')}/${item._total}</div>
+    ${playIcon}
+    <div class="info"><h3>${item.title}</h3><p>${item.description}</p></div>
+  </article>`;
+}
+
+grid.innerHTML = portfolioData.map(cardTemplate).join('');
+
+/* hover video preview */
+grid.querySelectorAll('.card').forEach(card => {
+  const vid = card.querySelector('video.card-media-el');
+  if(vid){
+    card.addEventListener('mouseenter', () => vid.play().catch(()=>{}));
+    card.addEventListener('mouseleave', () => { vid.pause(); vid.currentTime = 0; });
+  }
+});
+
+/* 3D tilt on hover */
+grid.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${px*8}deg) rotateX(${-py*8}deg) scale(1.015)`;
+  });
+  card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+});
+
+/* =========================================================
+   3. FILTER TABS
+   ========================================================= */
+const filterButtons = document.querySelectorAll('.filter-tab');
+filterButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.card').forEach(card => {
+      const show = f === 'all' || card.dataset.category === f;
+      card.classList.toggle('hide', !show);
+    });
+  });
+});
+
+/* =========================================================
+   4. LIGHTBOX / VIDEO MODAL
+   ========================================================= */
+const imageModal = document.getElementById('image-modal');
+const imageModalImg = document.getElementById('image-modal-img');
+const imageModalTitle = document.getElementById('image-modal-title');
+const imageModalDesc = document.getElementById('image-modal-desc');
+
+const videoModal = document.getElementById('video-modal');
+const videoModalEl = document.getElementById('video-modal-el');
+const videoModalTitle = document.getElementById('video-modal-title');
+const videoModalDesc = document.getElementById('video-modal-desc');
+
+function openModal(overlay){ overlay.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(overlay){
+  overlay.classList.remove('open');
+  document.body.style.overflow='';
+  if(overlay === videoModal){ videoModalEl.pause(); videoModalEl.currentTime = 0; }
+}
+
+grid.addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if(!card) return;
+  const item = portfolioData.find(d => d.id === Number(card.dataset.id));
+  if(!item) return;
+  if(item.mediaType === 'image'){
+    imageModalImg.src = item.src;
+    imageModalImg.alt = item.title;
+    imageModalTitle.textContent = item.title;
+    imageModalDesc.textContent = item.description;
+    openModal(imageModal);
+  } else {
+    videoModalEl.src = item.src;
+    videoModalEl.poster = item.poster || '';
+    videoModalTitle.textContent = item.title;
+    videoModalDesc.textContent = item.description;
+    openModal(videoModal);
+    videoModalEl.play().catch(()=>{});
+  }
+});
+
+document.getElementById('image-modal-close').addEventListener('click', () => closeModal(imageModal));
+document.getElementById('video-modal-close').addEventListener('click', () => closeModal(videoModal));
+[imageModal, videoModal].forEach(overlay => {
+  overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(overlay); });
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if(imageModal.classList.contains('open')) closeModal(imageModal);
+    if(videoModal.classList.contains('open')) closeModal(videoModal);
+  }
+});
+
+/* =========================================================
+   5. CONTACT FORM (client-side demo)
+   ========================================================= */
+const toast = document.getElementById('toast');
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+document.getElementById('contact-form').addEventListener('submit', e => {
+  e.preventDefault();
+  showToast('Message sent — I\'ll reply within two business days.');
+  e.target.reset();
+});
+
+/* =========================================================
+   6. THREE.JS INTERACTIVE PARTICLE SPHERE
+   ========================================================= */
+(function initHeroScene(){
+  const canvas = document.getElementById('hero-canvas');
+  const heroEl = document.querySelector('.hero');
+  let width = heroEl.clientWidth, height = heroEl.clientHeight;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, width/height, 0.1, 100);
+  camera.position.z = 6.2;
+
+  // ---- particle sphere (node network) ----
+  const PARTICLE_COUNT = 900;
+  const RADIUS = 2.6;
+  const positions = new Float32Array(PARTICLE_COUNT * 3);
+  const basePositions = new Float32Array(PARTICLE_COUNT * 3);
+
+  for(let i=0; i<PARTICLE_COUNT; i++){
+    // fibonacci sphere distribution for even coverage
+    const y = 1 - (i / (PARTICLE_COUNT - 1)) * 2;
+    const r = Math.sqrt(1 - y*y);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+    const x = Math.cos(theta) * r;
+    const z = Math.sin(theta) * r;
+    positions[i*3]   = x * RADIUS;
+    positions[i*3+1] = y * RADIUS;
+    positions[i*3+2] = z * RADIUS;
+    basePositions[i*3]   = positions[i*3];
+    basePositions[i*3+1] = positions[i*3+1];
+    basePositions[i*3+2] = positions[i*3+2];
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  // gradient-ish color via vertex colors (violet -> cyan by height)
+  const colors = new Float32Array(PARTICLE_COUNT * 3);
+  const cViolet = new THREE.Color(0x8b6bff);
+  const cCyan = new THREE.Color(0x35e6d6);
+  for(let i=0; i<PARTICLE_COUNT; i++){
+    const t = (basePositions[i*3+1] / RADIUS + 1) / 2;
+    const c = cViolet.clone().lerp(cCyan, t);
+    colors[i*3] = c.r; colors[i*3+1] = c.g; colors[i*3+2] = c.b;
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: 0.028,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    sizeAttenuation: true,
+  });
+  const points = new THREE.Points(geometry, material);
+  scene.add(points);
+
+  // faint wireframe shell for structure
+  const shellGeo = new THREE.IcosahedronGeometry(RADIUS, 2);
+  const shellMat = new THREE.MeshBasicMaterial({ color:0x8b6bff, wireframe:true, transparent:true, opacity:0.05 });
+  const shell = new THREE.Mesh(shellGeo, shellMat);
+  scene.add(shell);
+
+  // pointer state
+  const pointer = { x:0, y:0, active:false, targetX:0, targetY:0 };
+  function setPointer(clientX, clientY){
+    const r = heroEl.getBoundingClientRect();
+    pointer.targetX = ((clientX - r.left) / r.width - 0.5) * 2;
+    pointer.targetY = ((clientY - r.top) / r.height - 0.5) * 2;
+  }
+  window.addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+  window.addEventListener('touchmove', e => {
+    if(e.touches[0]) setPointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive:true });
+
+  const clock = new THREE.Clock();
+  let rafId;
+
+  function animate(){
+    rafId = requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    pointer.x += (pointer.targetX - pointer.x) * 0.04;
+    pointer.y += (pointer.targetY - pointer.y) * 0.04;
+
+    // gentle continuous rotation + pointer-driven parallax
+    points.rotation.y = t * 0.06 + pointer.x * 0.35;
+    points.rotation.x = pointer.y * 0.25;
+    shell.rotation.y = points.rotation.y;
+    shell.rotation.x = points.rotation.x;
+
+    // subtle breathing displacement per-particle
+    const posAttr = geometry.attributes.position;
+    for(let i=0; i<PARTICLE_COUNT; i++){
+      const idx = i*3;
+      const wobble = Math.sin(t*0.8 + i*0.15) * 0.035;
+      posAttr.array[idx]   = basePositions[idx]   * (1 + wobble*0.15);
+      posAttr.array[idx+1] = basePositions[idx+1] * (1 + wobble*0.15);
+      posAttr.array[idx+2] = basePositions[idx+2] * (1 + wobble*0.15);
+    }
+    posAttr.needsUpdate = true;
+
+    camera.position.x += (pointer.x * 0.4 - camera.position.x) * 0.03;
+    camera.position.y += (-pointer.y * 0.4 - camera.position.y) * 0.03;
+    camera.lookAt(scene.position);
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // cleanup + responsive resize
+  function onResize(){
+    width = heroEl.clientWidth;
+    height = heroEl.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(onResize, 120);
+  });
+
+  window.addEventListener('beforeunload', () => {
+    cancelAnimationFrame(rafId);
+    geometry.dispose();
+    material.dispose();
+    shellGeo.dispose();
+    shellMat.dispose();
+    renderer.dispose();
+  });
+})();
+</script>
+</body>
+</html>
